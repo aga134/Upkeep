@@ -19,6 +19,7 @@ to see what's due next and how much it all costs.
 - Billing cycles: weekly, monthly, quarterly, yearly, or every N days
 - "Mark paid" advances an item to its next period and records it to history
 - Provider, billing link, category, notes, and a pause toggle
+- Interface in English or Russian (defaults to your browser language, switchable in the header)
 - Single-user password login; data in a real database
 - JSON export / import for backups
 - One container to deploy — SQLite by default
@@ -104,7 +105,8 @@ password is set, the Swagger UI (`/docs`) is disabled.
 
 ## Notes
 
-- The interface is in Russian.
+- The interface is available in English and Russian — switch in the header; it defaults to
+  your browser language.
 - Payment history is recorded on every "mark paid" and included in exports, but is not yet
   shown in the UI.
 - Only the next due date is stored (no anchored day-of-month), so a payment on the 31st

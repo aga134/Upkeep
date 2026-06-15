@@ -91,8 +91,8 @@ def import_data(
             for p in payments:
                 try:
                     amount = float(p["amount"])
-                    if not math.isfinite(amount):
-                        continue
+                    if not math.isfinite(amount) or amount < 0 or amount > 1e11:
+                        continue  # те же границы, что у суммы платежа (ItemCreate.amount)
                     db.add(
                         models.Payment(
                             item_id=item.id,

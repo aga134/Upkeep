@@ -194,6 +194,25 @@ def test_import_default_is_non_destructive(client):
     assert len(client.get("/api/items").json()) == 2
 
 
+def test_import_skips_out_of_range_payment_amounts(client):
+    from datetime import date
+
+    today = date.today().isoformat()
+    payload = {"items": [{
+        "name": "X", "amount": 5, "currency": "USD", "cycle": "monthly", "next_due": today,
+        "payments": [
+            {"amount": -999, "currency": "USD", "period_due": today, "paid_on": today},   # отриц.
+            {"amount": 1e13, "currency": "USD", "period_due": today, "paid_on": today},    # переполнение
+            {"amount": 5, "currency": "USD", "period_due": today, "paid_on": today},       # валидный
+        ],
+    }]}
+    r = client.post("/api/import?replace=true", json=payload)
+    assert r.status_code == 200
+    assert r.json()["payments"] == 1  # сохранён только валидный платёж
+    new_id = client.get("/api/items").json()[0]["id"]
+    assert len(client.get(f"/api/items/{new_id}/payments").json()) == 1
+
+
 def test_summary_annual_no_rounding_drift(client):
     for _ in range(3):
         client.post("/api/items", json=_item(amount=100, currency="USD", cycle="yearly"))

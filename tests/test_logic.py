@@ -67,6 +67,9 @@ def test_advance_to_future_never_returns_past():
     assert logic.advance_to_future(date(1990, 1, 1), "weekly", None, today) >= today
     # monthly
     assert logic.advance_to_future(date(2010, 3, 31), "monthly", None, today) >= today
+    # экстремальная просрочка месячного (>1000 лет) — потолок не должен вернуть прошлое
+    assert logic.advance_to_future(date(900, 1, 15), "monthly", None, today) >= today
+    assert logic.advance_to_future(date(900, 1, 15), "quarterly", None, today) >= today
 
 
 def test_unknown_cycle_raises():

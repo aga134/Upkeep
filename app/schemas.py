@@ -90,4 +90,6 @@ class Summary(BaseModel):
 
 
 class LoginIn(BaseModel):
-    password: str = Field(min_length=1, max_length=500)
+    # Верхняя граница только чтобы отсечь абсурдные тела; сравнение всё равно по compare_digest.
+    # 500 было мало — длинный пароль резался бы до verify и давал тихий локаут.
+    password: str = Field(min_length=1, max_length=4096)

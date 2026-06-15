@@ -64,7 +64,17 @@ body{
 .brand{display:flex; align-items:center; gap:12px}
 .brand h1{font-size:20px; margin:0; letter-spacing:-.01em}
 .tagline{margin:1px 0 0; font-size:12.5px; color:var(--muted)}
-.actions{display:flex; gap:8px; flex-wrap:wrap}
+.actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+
+/* Переключатель языка */
+.lang{display:inline-flex; border:1px solid var(--border); border-radius:9px; overflow:hidden; background:var(--surface)}
+.lang button{
+  font:inherit; font-size:12.5px; font-weight:700; cursor:pointer; border:none; background:transparent;
+  color:var(--muted); padding:7px 10px; transition:.12s;
+}
+.lang button:hover{color:var(--text)}
+.lang button.active{background:var(--accent); color:#fff}
+.login-card .lang{margin:16px auto 0; width:max-content}
 
 .btn{
   font:inherit; font-weight:600; font-size:14px; cursor:pointer;

@@ -51,9 +51,10 @@ def advance_to_future(d: date, cycle: str, custom_days: int | None, today: date)
         deficit = (today - nd).days
         nd += timedelta(days=((deficit + step_days - 1) // step_days) * step_days)
         return nd
-    # Месячные циклы: шагаем по календарю (число итераций ограничено разумным потолком).
+    # Месячные циклы: шагаем по календарю. Потолок 120000 шагов покрывает весь диапазон
+    # представимых дат (date с года 1), так что прошлое вернуться не может.
     guard = 0
-    while nd < today and guard < 12000:
+    while nd < today and guard < 120000:
         nd = advance_due(nd, cycle, custom_days)
         guard += 1
     return nd

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Upkeep — платежи и подписки</title>
+<title>Upkeep</title>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -13,10 +13,14 @@
   <form id="loginForm" class="login-card">
     <div class="logo big">◔</div>
     <h1>Upkeep</h1>
-    <p class="muted">Введите пароль для входа</p>
-    <input id="loginPassword" type="password" placeholder="Пароль" autocomplete="current-password" required>
+    <p class="muted" data-i18n="login_prompt">Введите пароль для входа</p>
+    <input id="loginPassword" type="password" data-i18n-ph="login_password_ph" placeholder="Пароль" autocomplete="current-password" required>
     <div id="loginError" class="login-error" hidden></div>
-    <button type="submit" class="btn btn-primary" style="width:100%">Войти</button>
+    <button type="submit" class="btn btn-primary" style="width:100%" data-i18n="login_submit">Войти</button>
+    <div class="lang" data-lang-switch>
+      <button type="button" data-lang="ru">RU</button>
+      <button type="button" data-lang="en">EN</button>
+    </div>
   </form>
 </div>
 
@@ -27,14 +31,18 @@
       <span class="logo">◔</span>
       <div>
         <h1>Upkeep</h1>
-        <p class="tagline">платежи, подписки и серверы — в одном месте</p>
+        <p class="tagline" data-i18n="tagline">платежи, подписки и серверы — в одном месте</p>
       </div>
     </div>
     <div class="actions">
-      <button id="addBtn" class="btn btn-primary">+ Добавить</button>
-      <button id="exportBtn" class="btn btn-ghost" title="Скачать резервную копию (JSON)">Экспорт</button>
-      <button id="importBtn" class="btn btn-ghost" title="Загрузить из JSON">Импорт</button>
-      <button id="logoutBtn" class="btn btn-ghost" title="Выйти" hidden>Выйти</button>
+      <div class="lang" data-lang-switch>
+        <button type="button" data-lang="ru">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button id="addBtn" class="btn btn-primary" data-i18n="add">+ Добавить</button>
+      <button id="exportBtn" class="btn btn-ghost" data-i18n="export" data-i18n-title="export_title" title="Скачать резервную копию (JSON)">Экспорт</button>
+      <button id="importBtn" class="btn btn-ghost" data-i18n="import" data-i18n-title="import_title" title="Загрузить из JSON">Импорт</button>
+      <button id="logoutBtn" class="btn btn-ghost" data-i18n="logout" data-i18n-title="logout_title" title="Выйти" hidden>Выйти</button>
       <input id="importFile" type="file" accept="application/json,.json" hidden>
     </div>
   </header>
@@ -43,20 +51,20 @@
 
   <section class="controls">
     <div class="sort">
-      <label for="sortSelect">Сортировать: </label>
+      <label for="sortSelect" data-i18n="sort_label">Сортировать: </label>
       <select id="sortSelect">
-        <option value="due">по дате платежа</option>
-        <option value="amount">по сумме (в месяц)</option>
-        <option value="name">по названию</option>
+        <option value="due" data-i18n="sort_due">по дате платежа</option>
+        <option value="amount" data-i18n="sort_amount">по сумме (в месяц)</option>
+        <option value="name" data-i18n="sort_name">по названию</option>
       </select>
     </div>
-    <label class="show-paused"><input type="checkbox" id="showPaused"> показывать приостановленные</label>
+    <label class="show-paused"><input type="checkbox" id="showPaused"> <span data-i18n="show_paused">показывать приостановленные</span></label>
   </section>
 
   <main id="list" class="list"></main>
   <div id="empty" class="empty" hidden></div>
 
-  <footer class="foot">
+  <footer class="foot" data-i18n="footer">
     Данные хранятся в базе на сервере. «Экспорт» — резервная копия в файл.
   </footer>
 </div>
@@ -64,19 +72,19 @@
 <!-- Модалка добавления/редактирования -->
 <div class="modal-backdrop" id="modal" hidden>
   <div class="modal" role="dialog" aria-modal="true">
-    <h2 id="modalTitle">Новый платёж</h2>
+    <h2 id="modalTitle" data-i18n="modal_new">Новый платёж</h2>
     <form id="form" autocomplete="off">
       <div class="field">
-        <label for="f-name">Название *</label>
-        <input id="f-name" required placeholder="VPS #2 · Netflix · Домен example.com">
+        <label for="f-name" data-i18n="name_label">Название *</label>
+        <input id="f-name" required data-i18n-ph="name_ph" placeholder="VPS #2 · Netflix · Домен example.com">
       </div>
       <div class="row2">
         <div class="field">
-          <label for="f-amount">Сумма *</label>
+          <label for="f-amount" data-i18n="amount_label">Сумма *</label>
           <input id="f-amount" type="number" min="0" step="0.01" required placeholder="5.00">
         </div>
         <div class="field">
-          <label for="f-currency">Валюта</label>
+          <label for="f-currency" data-i18n="currency_label">Валюта</label>
           <input id="f-currency" list="currencies" value="USD" maxlength="3">
           <datalist id="currencies">
             <option>USD</option><option>EUR</option><option>RUB</option>
@@ -86,60 +94,60 @@
       </div>
       <div class="row2">
         <div class="field">
-          <label for="f-cycle">Период</label>
+          <label for="f-cycle" data-i18n="cycle_label">Период</label>
           <select id="f-cycle">
-            <option value="monthly">Ежемесячно</option>
-            <option value="yearly">Ежегодно</option>
-            <option value="quarterly">Раз в квартал</option>
-            <option value="weekly">Еженедельно</option>
-            <option value="custom">Каждые N дней…</option>
+            <option value="monthly" data-i18n="cyc_opt_monthly">Ежемесячно</option>
+            <option value="yearly" data-i18n="cyc_opt_yearly">Ежегодно</option>
+            <option value="quarterly" data-i18n="cyc_opt_quarterly">Раз в квартал</option>
+            <option value="weekly" data-i18n="cyc_opt_weekly">Еженедельно</option>
+            <option value="custom" data-i18n="cyc_opt_custom">Каждые N дней…</option>
           </select>
         </div>
         <div class="field" id="customDaysWrap" hidden>
-          <label for="f-customDays">Дней в периоде</label>
+          <label for="f-customDays" data-i18n="customdays_label">Дней в периоде</label>
           <input id="f-customDays" type="number" min="1" step="1" value="30">
         </div>
       </div>
       <div class="field">
-        <label for="f-due">Следующий платёж *</label>
+        <label for="f-due" data-i18n="due_label">Следующий платёж *</label>
         <input id="f-due" type="date" required>
       </div>
 
       <details class="more">
-        <summary>Дополнительно</summary>
+        <summary data-i18n="more">Дополнительно</summary>
         <div class="row2">
           <div class="field">
-            <label for="f-provider">Хостер / сервис</label>
-            <input id="f-provider" placeholder="Hetzner, DigitalOcean…">
+            <label for="f-provider" data-i18n="provider_label">Хостер / сервис</label>
+            <input id="f-provider" data-i18n-ph="provider_ph" placeholder="Hetzner, DigitalOcean…">
           </div>
           <div class="field">
-            <label for="f-category">Категория</label>
-            <input id="f-category" list="categories" placeholder="Сервер/хостинг, Подписка…">
+            <label for="f-category" data-i18n="category_label">Категория</label>
+            <input id="f-category" list="categories" data-i18n-ph="category_ph" placeholder="Сервер/хостинг, Подписка…">
             <datalist id="categories">
-              <option>Сервер/хостинг</option>
-              <option>Домен</option>
-              <option>Подписка</option>
-              <option>Софт/SaaS</option>
-              <option>Облако/API</option>
-              <option>Другое</option>
+              <option data-i18n="cat_hosting">Сервер/хостинг</option>
+              <option data-i18n="cat_domain">Домен</option>
+              <option data-i18n="cat_sub">Подписка</option>
+              <option data-i18n="cat_saas">Софт/SaaS</option>
+              <option data-i18n="cat_cloud">Облако/API</option>
+              <option data-i18n="cat_other">Другое</option>
             </datalist>
           </div>
         </div>
         <div class="field">
-          <label for="f-url">Ссылка на биллинг</label>
+          <label for="f-url" data-i18n="url_label">Ссылка на биллинг</label>
           <input id="f-url" type="url" placeholder="https://…">
         </div>
         <div class="field">
-          <label for="f-notes">Заметка</label>
+          <label for="f-notes" data-i18n="notes_label">Заметка</label>
           <textarea id="f-notes" rows="2"></textarea>
         </div>
-        <label class="check"><input type="checkbox" id="f-active" checked> активен (учитывать в суммах)</label>
+        <label class="check"><input type="checkbox" id="f-active" checked> <span data-i18n="active_label">активен (учитывать в суммах)</span></label>
       </details>
 
       <div id="formError" class="login-error" hidden></div>
       <div class="form-actions">
-        <button type="button" class="btn btn-ghost" id="cancelBtn">Отмена</button>
-        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <button type="button" class="btn btn-ghost" id="cancelBtn" data-i18n="cancel">Отмена</button>
+        <button type="submit" class="btn btn-primary" data-i18n="save">Сохранить</button>
       </div>
     </form>
   </div>
