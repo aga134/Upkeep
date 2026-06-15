@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Upkeep — платежи и подписки</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+
+<!-- Экран входа -->
+<div id="loginView" class="login" hidden>
+  <form id="loginForm" class="login-card">
+    <div class="logo big">◔</div>
+    <h1>Upkeep</h1>
+    <p class="muted">Введите пароль для входа</p>
+    <input id="loginPassword" type="password" placeholder="Пароль" autocomplete="current-password" required>
+    <div id="loginError" class="login-error" hidden></div>
+    <button type="submit" class="btn btn-primary" style="width:100%">Войти</button>
+  </form>
+</div>
+
+<!-- Основное приложение -->
+<div id="appView" class="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">◔</span>
+      <div>
+        <h1>Upkeep</h1>
+        <p class="tagline">платежи, подписки и серверы — в одном месте</p>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="addBtn" class="btn btn-primary">+ Добавить</button>
+      <button id="exportBtn" class="btn btn-ghost" title="Скачать резервную копию (JSON)">Экспорт</button>
+      <button id="importBtn" class="btn btn-ghost" title="Загрузить из JSON">Импорт</button>
+      <button id="logoutBtn" class="btn btn-ghost" title="Выйти" hidden>Выйти</button>
+      <input id="importFile" type="file" accept="application/json,.json" hidden>
+    </div>
+  </header>
+
+  <section class="summary" id="summary"></section>
+
+  <section class="controls">
+    <div class="sort">
+      <label for="sortSelect">Сортировать: </label>
+      <select id="sortSelect">
+        <option value="due">по дате платежа</option>
+        <option value="amount">по сумме (в месяц)</option>
+        <option value="name">по названию</option>
+      </select>
+    </div>
+    <label class="show-paused"><input type="checkbox" id="showPaused"> показывать приостановленные</label>
+  </section>
+
+  <main id="list" class="list"></main>
+  <div id="empty" class="empty" hidden></div>
+
+  <footer class="foot">
+    Данные хранятся в базе на сервере. «Экспорт» — резервная копия в файл.
+  </footer>
+</div>
+
+<!-- Модалка добавления/редактирования -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2 id="modalTitle">Новый платёж</h2>
+    <form id="form" autocomplete="off">
+      <div class="field">
+        <label for="f-name">Название *</label>
+        <input id="f-name" required placeholder="VPS #2 · Netflix · Домен example.com">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-amount">Сумма *</label>
+          <input id="f-amount" type="number" min="0" step="0.01" required placeholder="5.00">
+        </div>
+        <div class="field">
+          <label for="f-currency">Валюта</label>
+          <input id="f-currency" list="currencies" value="USD" maxlength="3">
+          <datalist id="currencies">
+            <option>USD</option><option>EUR</option><option>RUB</option>
+            <option>GBP</option><option>UAH</option><option>KZT</option>
+          </datalist>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-cycle">Период</label>
+          <select id="f-cycle">
+            <option value="monthly">Ежемесячно</option>
+            <option value="yearly">Ежегодно</option>
+            <option value="quarterly">Раз в квартал</option>
+            <option value="weekly">Еженедельно</option>
+            <option value="custom">Каждые N дней…</option>
+          </select>
+        </div>
+        <div class="field" id="customDaysWrap" hidden>
+          <label for="f-customDays">Дней в периоде</label>
+          <input id="f-customDays" type="number" min="1" step="1" value="30">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-due">Следующий платёж *</label>
+        <input id="f-due" type="date" required>
+      </div>
+
+      <details class="more">
+        <summary>Дополнительно</summary>
+        <div class="row2">
+          <div class="field">
+            <label for="f-provider">Хостер / сервис</label>
+            <input id="f-provider" placeholder="Hetzner, DigitalOcean…">
+          </div>
+          <div class="field">
+            <label for="f-category">Категория</label>
+            <input id="f-category" list="categories" placeholder="Сервер/хостинг, Подписка…">
+            <datalist id="categories">
+              <option>Сервер/хостинг</option>
+              <option>Домен</option>
+              <option>Подписка</option>
+              <option>Софт/SaaS</option>
+              <option>Облако/API</option>
+              <option>Другое</option>
+            </datalist>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-url">Ссылка на биллинг</label>
+          <input id="f-url" type="url" placeholder="https://…">
+        </div>
+        <div class="field">
+          <label for="f-notes">Заметка</label>
+          <textarea id="f-notes" rows="2"></textarea>
+        </div>
+        <label class="check"><input type="checkbox" id="f-active" checked> активен (учитывать в суммах)</label>
+      </details>
+
+      <div id="formError" class="login-error" hidden></div>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="cancelBtn">Отмена</button>
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+services:
+  upkeep:
+    build: .
+    ports:
+      # Только loopback — наружу приложение отдаётся ТОЛЬКО через reverse-proxy с TLS.
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Задай реальные значения в файле .env рядом с этим compose.
+      - UPKEEP_PASSWORD=${UPKEEP_PASSWORD:?задай UPKEEP_PASSWORD в .env}
+      - UPKEEP_SECRET_KEY=${UPKEEP_SECRET_KEY:?задай UPKEEP_SECRET_KEY в .env}
+      - UPKEEP_COOKIE_SECURE=${UPKEEP_COOKIE_SECURE:-false}
+      - UPKEEP_DB_URL=sqlite:////data/upkeep.db
+      # Задай свой пояс (напр. Europe/Moscow), чтобы бейджи «сегодня/просрочено» совпадали с твоим днём.
+      - TZ=${TZ:-UTC}
+    volumes:
+      - upkeep-data:/data
+    restart: unless-stopped
+
+volumes:
+  upkeep-data:
