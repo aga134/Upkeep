@@ -50,6 +50,22 @@ async def _validation_error_handler(request, exc):
     return JSONResponse(status_code=422, content={"detail": detail})
 
 
+MAX_BODY_BYTES = 5 * 1024 * 1024  # 5 МБ — крышка против гигантских тел (DoS); прокси ставит свой лимит тоже
+
+
+@app.middleware("http")
+async def _limit_body_size(request, call_next):
+    cl = request.headers.get("content-length")
+    if cl is not None:
+        try:
+            too_big = int(cl) > MAX_BODY_BYTES
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "invalid Content-Length"})
+        if too_big:
+            return JSONResponse(status_code=413, content={"detail": "request body too large"})
+    return await call_next(request)
+
+
 if settings.cors_origins:
     from fastapi.middleware.cors import CORSMiddleware
 

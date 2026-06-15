@@ -74,6 +74,26 @@ pytest
 The SQLite database lives in the `upkeep-data` volume. Back it up by copying that file or
 with the in-app **Export** button.
 
+### Deploy with a domain (HTTPS)
+
+The container binds to `127.0.0.1:8000` only, so it is **not** reachable by IP from the
+internet — a reverse proxy is what exposes it on a domain with TLS.
+
+1. Point a DNS **A record** at your server: `upkeep.example.com` → `<server IP>`.
+2. Run a reverse proxy that terminates TLS and forwards to `127.0.0.1:8000`. With **Caddy**
+   you get automatic HTTPS (Let's Encrypt) from a tiny config — see [`Caddyfile.example`](Caddyfile.example):
+
+   ```caddyfile
+   upkeep.example.com {
+       reverse_proxy 127.0.0.1:8000
+   }
+   ```
+
+3. Set `UPKEEP_COOKIE_SECURE=true` in `.env` (you're on HTTPS now) and restart.
+4. Open `https://upkeep.example.com`.
+
+nginx and Traefik work too — just more configuration; Caddy is the least effort.
+
 ## Configuration
 
 | Variable | Default | Purpose |
@@ -98,10 +118,22 @@ export UPKEEP_DB_URL="postgresql+psycopg://user:pass@host/upkeep"
 
 ## Security
 
-This is a single-user tool. For anything internet-facing, set `UPKEEP_PASSWORD` and
-`UPKEEP_SECRET_KEY`, run behind HTTPS with `UPKEEP_COOKIE_SECURE=true`, and keep it behind
-your reverse proxy — there is no multi-account model or brute-force protection. When a
-password is set, the Swagger UI (`/docs`) is disabled.
+This is a single-user tool. The application has no command execution, no raw SQL (ORM only),
+and no unsafe deserialization, so it is not a meaningful remote-code path — the realistic risks
+are access to your own data and availability. Checklist for an internet-facing deploy:
+
+- **Set a strong `UPKEEP_PASSWORD`.** There is no built-in brute-force protection; rate-limit
+  login at the proxy or with fail2ban, and use a long password.
+- **Set a long random `UPKEEP_SECRET_KEY`** (`python -c "import secrets; print(secrets.token_hex(32))"`).
+  It signs the session cookie; a weak/leaked key would let someone forge a session.
+- **Run behind HTTPS** and set `UPKEEP_COOKIE_SECURE=true` so the cookie isn't sent in cleartext.
+- **Keep it behind the reverse proxy.** The container binds loopback only; don't expose the port
+  directly. When a password is set, the Swagger UI (`/docs`/`/openapi.json`) is disabled.
+- Request bodies are capped at 5 MB (and again at the proxy in `Caddyfile.example`).
+- The container runs as a non-root user.
+- **Keep dependencies updated** — the app code is small and static; future CVEs come from deps.
+- Standard server hygiene (SSH keys not passwords, a firewall, OS auto-updates) matters more
+  than this app — a small CRUD service behind auth is rarely the weak link.
 
 ## Notes
 

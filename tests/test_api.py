@@ -158,6 +158,12 @@ def test_health_is_public(anon):
     assert r.json()["status"] == "ok"
 
 
+def test_oversized_body_rejected(client):
+    # > 5 МБ тело отбивается на middleware (413) ещё до парсинга — анти-DoS.
+    r = client.post("/api/items", json=_item(name="x" * (6 * 1024 * 1024)))
+    assert r.status_code == 413
+
+
 def test_non_finite_amount_rejected_cleanly(client):
     # NaN раньше ронял сериализацию 422 в 500; Infinity молча принимался. Теперь оба — чистый 422.
     # Шлём СЫРОЕ тело: httpx сам не закодирует nan/inf через json=, а клиент на проде может.

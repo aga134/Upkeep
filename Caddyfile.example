@@ -1,0 +1,20 @@
+# Upkeep behind Caddy with automatic HTTPS (Let's Encrypt).
+#
+# 1. Point a DNS A record at your server first:  upkeep.example.com -> <server IP>
+# 2. Replace upkeep.example.com below with your real domain.
+# 3. Run:  caddy run --config ./Caddyfile
+#    or put this in /etc/caddy/Caddyfile and:  systemctl reload caddy
+#
+# The app binds to 127.0.0.1:8000 only, so it is reachable solely through this proxy.
+# Don't forget UPKEEP_COOKIE_SECURE=true in your .env once you're on HTTPS.
+
+upkeep.example.com {
+    encode zstd gzip
+
+    # Hard cap on request size (defense-in-depth; the app also caps bodies at 5 MB).
+    request_body {
+        max_size 5MB
+    }
+
+    reverse_proxy 127.0.0.1:8000
+}

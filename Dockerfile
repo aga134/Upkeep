@@ -14,6 +14,13 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY static ./static
 
+# Непривилегированный пользователь (defense-in-depth). Каталог данных создаём и отдаём ему
+# ДО объявления VOLUME, чтобы свежий named volume унаследовал владельца и БД писалась без root.
+RUN useradd --system --create-home --uid 10001 appuser \
+    && mkdir -p /data \
+    && chown -R appuser:appuser /data /srv
+USER appuser
+
 ENV UPKEEP_DB_URL=sqlite:////data/upkeep.db
 VOLUME /data
 EXPOSE 8000
